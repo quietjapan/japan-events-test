@@ -1,9 +1,9 @@
 /* ✏️ 개선 의견 (시험용, 공개 게시 없음)
    빼는 법: index.html에서 feedback.css·feedback.js 한 줄씩 지우고, 이 두 파일을 삭제하면 됩니다.
-   전송 주소(ENDPOINT)가 비어 있으면 아직 스텁입니다. 토큰을 이 파일에 넣지 마세요. */
+   전송은 준호의 구글 폼(로그인 없이 응답 가능)으로만 갑니다. 토큰을 이 파일에 넣지 마세요. */
 (function(){
-  // 준호가 구글 폼(또는 FormSubmit 등) 주소를 알려 주시면 여기만 채우면 바로 연결됩니다.
-  const ENDPOINT="";
+  const ENDPOINT="https://docs.google.com/forms/d/e/1FAIpQLSdHlVpbN-w-Ug7-va3jGfU40ETSHk3RBp9pDoLFjZoNh0iVJQ/formResponse";
+  const ENTRY="entry.2128058302"; // 단답형 「오시카츠 재팬 개선 의견」
   const MAX=200;
   const GAP_MS=120000; // 같은 기기에서 2분에 한 번
   const KEY="qj_fbk_t";
@@ -24,7 +24,7 @@
         <span class="fbk-cnt" id="fbkcnt">0/${MAX}</span>
       </label>
       <button type="submit">보내기</button>
-      <p class="fbk-ok" hidden>보내 주셔서 고마워요. 준호가 읽어 볼게요.</p>
+      <p class="fbk-ok" hidden>고마워요! 잘 받았어요 🙏</p>
       <p class="fbk-err" hidden></p>
     </form>
   </details>`;
@@ -59,6 +59,7 @@
   const showOk=()=>{ok.hidden=false;err.hidden=true};
 
   inp.addEventListener("input",()=>{cnt.textContent=`${[...inp.value].length}/${MAX}`});
+  // Enter 키는 form submit으로 보내기(preventDefault로 페이지는 그대로)
 
   form.addEventListener("submit", async ev=>{
     ev.preventDefault();
@@ -69,17 +70,15 @@
     if([...text].length>MAX){showErr(`최대 ${MAX}자까지 적을 수 있어요.`);return}
     let last=0;try{last=+localStorage.getItem(KEY)||0}catch(e){}
     if(last && Date.now()-last<GAP_MS){showErr("조금 뒤에 다시 보내 주세요.");return}
-    if(!ENDPOINT){
-      showErr("지금은 시험 화면이라 아직 전송이 연결되지 않았어요. 연결되면 바로 쓸 수 있게 해 둘게요.");
-      return;
-    }
     btn.disabled=true;
     try{
-      const body=new URLSearchParams({msg:text,source:location.pathname,ts:new Date().toISOString()});
-      const res=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"},body:body.toString(),mode:"cors"});
-      if(!res.ok)throw new Error("bad status");
+      const body=new URLSearchParams();
+      body.set(ENTRY, text);
+      await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body.toString()});
       try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}
-      showOk();form.reset();cnt.textContent=`0/${MAX}`;
+      inp.value="";
+      cnt.textContent=`0/${MAX}`;
+      showOk();
     }catch(e){
       showErr("보내지 못했어요. 잠시 후 다시 시도해 주세요.");
     }finally{
