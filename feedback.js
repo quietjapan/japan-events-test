@@ -30,7 +30,7 @@
   ov.innerHTML=`<div class="fbk-panel" id="fbkpanel" role="dialog" aria-modal="true" aria-label="개선 의견">
     <div class="fbk-hd"><b>✏️ 개선 의견</b><button type="button" class="fbk-x" aria-label="닫기">✕</button></div>
     <form id="fbkform" action="#" method="post" novalidate>
-      <p class="fbk-note">사이트에서 불편했거나 바뀌었으면 하는 점을 한 줄로 남겨 주세요. 이름·연락처 같은 개인정보는 받지 않고, 준호만 봅니다.</p>
+      <p class="fbk-note">사이트에서 불편했거나 바뀌었으면 하는 점을 한 줄로 남겨 주세요. 이름·연락처 같은 개인정보는 받지 않아요.</p>
       <input class="fbk-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="fbk-lab"><span class="visually-hidden" hidden>개선 의견</span>
         <input id="fbkmsg" type="text" name="msg" maxlength="${MAX}" required placeholder="예: 달력 숫자가 작아서 잘 안 보여요" aria-label="개선 의견">
