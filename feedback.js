@@ -8,14 +8,27 @@
   const GAP_MS=120000; // 같은 기기에서 2분에 한 번
   const KEY="qj_fbk_t";
 
-  const ft=document.querySelector("footer.ft");
-  if(!ft)return;
-  const box=document.createElement("section");
-  box.id="fbk";
-  box.className="fbk";
-  box.setAttribute("aria-label","개선 의견");
-  box.innerHTML=`<details>
-    <summary>✏️ 개선 의견 남기기</summary>
+  const fabs=document.querySelector(".fabs");
+  let fabBtn=null;
+  if(fabs && !document.getElementById("fbkbtn")){
+    fabBtn=document.createElement("button");
+    fabBtn.type="button";
+    fabBtn.id="fbkbtn";
+    fabBtn.className="fxbtn fbkbtn";
+    fabBtn.setAttribute("aria-expanded","false");
+    fabBtn.setAttribute("aria-controls","fbkpanel");
+    fabBtn.setAttribute("aria-label","개선 의견 남기기");
+    fabBtn.textContent="✏️ 의견";
+    fabs.insertBefore(fabBtn, fabs.firstChild);
+    fabBtn.addEventListener("click",ev=>{ev.stopPropagation();open()});
+  }
+
+  const ov=document.createElement("div");
+  ov.className="fbk-ov";
+  ov.id="fbkov";
+  ov.hidden=true;
+  ov.innerHTML=`<div class="fbk-panel" id="fbkpanel" role="dialog" aria-modal="true" aria-label="개선 의견">
+    <div class="fbk-hd"><b>✏️ 개선 의견</b><button type="button" class="fbk-x" aria-label="닫기">✕</button></div>
     <form id="fbkform" action="#" method="post" novalidate>
       <p class="fbk-note">사이트에서 불편했거나 바뀌었으면 하는 점을 한 줄로 남겨 주세요. 이름·연락처 같은 개인정보는 받지 않고, 준호만 봅니다.</p>
       <input class="fbk-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -27,45 +40,82 @@
       <p class="fbk-ok" hidden>고마워요! 잘 받았어요 🙏</p>
       <p class="fbk-err" hidden></p>
     </form>
-  </details>`;
-  ft.insertBefore(box, ft.firstChild);
+  </div>`;
+  document.body.appendChild(ov);
+  const panel=ov.querySelector(".fbk-panel");
+  const xbtn=ov.querySelector(".fbk-x");
 
   const menu=document.getElementById("qmenup");
-  if(menu && !menu.querySelector("[data-a='fbk']")){
+  if(menu && !menu.querySelector(".fbk-menubtn")){
     const b=document.createElement("button");
     b.type="button";
-    b.dataset.a="fbk";
-    b.textContent="✏️ 개선 의견";
+    b.className="fbk-menubtn";
+    b.textContent="✏️ 개선 의견 남기기";
     const topBtn=menu.querySelector("[data-a='top']");
     menu.insertBefore(b, topBtn||null);
-    b.addEventListener("click",()=>{
-      const d=box.querySelector("details");
-      if(d)d.open=true;
-      box.scrollIntoView({block:"center",behavior:"smooth"});
-      const inp=document.getElementById("fbkmsg");
-      if(inp)setTimeout(()=>inp.focus(),300);
+    b.addEventListener("click",ev=>{
+      ev.stopPropagation();
+      const p=document.getElementById("qmenup"), q=document.getElementById("qmenu");
+      if(p)p.hidden=true;
+      if(q)q.setAttribute("aria-expanded","false");
+      open();
     });
   }
 
-  const form=box.querySelector("#fbkform");
-  const inp=box.querySelector("#fbkmsg");
-  const cnt=box.querySelector("#fbkcnt");
-  const ok=box.querySelector(".fbk-ok");
-  const err=box.querySelector(".fbk-err");
-  const hp=box.querySelector(".fbk-hp");
+  const form=ov.querySelector("#fbkform");
+  const inp=ov.querySelector("#fbkmsg");
+  const cnt=ov.querySelector("#fbkcnt");
+  const ok=ov.querySelector(".fbk-ok");
+  const err=ov.querySelector(".fbk-err");
+  const hp=ov.querySelector(".fbk-hp");
   const btn=form.querySelector("button[type='submit']");
 
   const showErr=(t)=>{err.hidden=!t;err.textContent=t||"";ok.hidden=true};
   const showOk=()=>{ok.hidden=false;err.hidden=true};
+  const isOpen=()=>!ov.hidden;
+
+  function syncKb(){
+    if(ov.hidden){ov.style.paddingBottom="";return}
+    const vv=window.visualViewport;
+    if(!vv || window.matchMedia("(min-width:641px)").matches){ov.style.paddingBottom="";return}
+    const occluded=Math.max(0, window.innerHeight-(vv.offsetTop+vv.height));
+    ov.style.paddingBottom=(10+occluded)+"px";
+  }
+
+  function open(){
+    if(isOpen())return;
+    showErr("");
+    ov.hidden=false;
+    document.body.classList.add("fbk-open");
+    if(fabBtn)fabBtn.setAttribute("aria-expanded","true");
+    syncKb();
+    setTimeout(()=>{try{inp.focus()}catch(e){}},50);
+  }
+  function close(){
+    if(!isOpen())return;
+    ov.hidden=true;
+    document.body.classList.remove("fbk-open");
+    if(fabBtn)fabBtn.setAttribute("aria-expanded","false");
+    ov.style.paddingBottom="";
+  }
+
+  xbtn.addEventListener("click",ev=>{ev.preventDefault();close()});
+  ov.addEventListener("click",()=>close());
+  panel.addEventListener("click",ev=>ev.stopPropagation());
+  document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&isOpen()){ev.preventDefault();close()}});
+  if(window.visualViewport){
+    visualViewport.addEventListener("resize",syncKb);
+    visualViewport.addEventListener("scroll",syncKb);
+  }
+  window.addEventListener("resize",syncKb);
 
   inp.addEventListener("input",()=>{cnt.textContent=`${[...inp.value].length}/${MAX}`});
-  // Enter 키는 form submit으로 보내기(preventDefault로 페이지는 그대로)
 
   form.addEventListener("submit", async ev=>{
     ev.preventDefault();
     showErr("");
     const text=(inp.value||"").trim();
-    if(hp && hp.value){showOk();form.reset();cnt.textContent=`0/${MAX}`;return}
+    if(hp && hp.value){showOk();inp.value="";cnt.textContent=`0/${MAX}`;return}
     if(!text){showErr("의견을 한 줄 적어 주세요.");return}
     if([...text].length>MAX){showErr(`최대 ${MAX}자까지 적을 수 있어요.`);return}
     let last=0;try{last=+localStorage.getItem(KEY)||0}catch(e){}
