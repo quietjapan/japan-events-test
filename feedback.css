@@ -1,0 +1,19 @@
+/* ✏️ 개선 의견 (시험, 몇 주 후 빼기 쉬움: 이 파일 + feedback.js + index.html의 css/js 한 줄씩) */
+.fbk{margin:0 0 14px;padding:0}
+.fbk details{border:1px dashed var(--line);border-radius:12px;background:var(--card);padding:0 12px}
+.fbk summary{cursor:pointer;font-weight:700;font-size:13.5px;min-height:44px;display:flex;align-items:center;list-style:none}
+.fbk summary::-webkit-details-marker{display:none}
+.fbk-note{margin:0 0 8px;font-size:12px;color:var(--mute);line-height:1.5;word-break:keep-all}
+.fbk form{display:flex;flex-direction:column;gap:8px;padding:0 0 12px}
+.fbk-lab{display:flex;align-items:center;gap:6px}
+.fbk-lab input[type="text"]{flex:1;min-width:0;min-height:44px;font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+.fbk-cnt{flex:0 0 auto;font-size:11px;color:var(--mute);min-width:3.2em;text-align:right}
+.fbk button[type="submit"]{min-height:44px;border:0;border-radius:10px;background:var(--solid);color:var(--on-solid);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:8px 14px;align-self:flex-start}
+.fbk button[type="submit"]:disabled{opacity:.55;cursor:default}
+.fbk-ok,.fbk-err{margin:0;font-size:13px;line-height:1.45}
+.fbk-ok{color:#2f6b4f}
+.fbk-err{color:var(--accent)}
+/* 허니팟: 사람 눈에는 안 보이게 */
+.fbk-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+#fbk{scroll-margin-bottom:80px}
+[data-theme="dark"] .fbk-ok{color:#8fd4b0}
