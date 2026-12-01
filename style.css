@@ -564,3 +564,11 @@ body{-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
 .b.ov{color:#fff;font-weight:700}
 .b.ov-ok{background:#0d5c3d!important}
 .b.ov-phone{background:#7a2e12!important}
+
+
+/* 12/1: 상세 요약·메모 행간·문단 간격. 문장 줄바꿈은 app.js fmtProse */
+.dsum,.dmeta .note,#magintro p{line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+.dsum p,.dmeta .note p{margin:0 0 .7em}
+.dsum p:last-child,.dmeta .note p:last-child{margin-bottom:0}
+#magintro p{margin:2px 0 0}
+#magintro .magsub{margin-top:10px}
