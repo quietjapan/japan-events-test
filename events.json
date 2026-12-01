@@ -1613,6 +1613,11 @@
     },
     {
       "title_ko": "후와후완더 시나모롤 파크",
+      "overseas": {
+        "status": "ok",
+        "source": "https://cinnamorollpark.sanrio.co.jp/",
+        "quote": "For International Visitors 海外からお越しのお客様はこちら"
+      },
       "title_ja": "ふわふわんだーシナモロールパーク",
       "category": "전시·행사",
       "area": "도쿄",
@@ -26584,6 +26589,11 @@
       "source_tier": "official",
       "added": "2026-11-20",
       "id": "tokyo-takahashi-kazuki-yugioh-artworks-exhibition",
+      "overseas": {
+        "status": "jp_phone",
+        "source": "https://t-kazuki-ten.com/ticket/",
+        "quote": "チケットはイープラスにてお求めいただけます。イープラスの会員登録時には電話番号認証が可能な日本の携帯電話が必要です。"
+      },
       "category": "전시·행사",
       "area": "도쿄",
       "region": "tokyo",
@@ -34158,6 +34168,11 @@
       "translation_check": true,
       "added": "2026-11-27",
       "id": "osaka-hololive-grand-reception-namba-parks",
+      "overseas": {
+        "status": "ok",
+        "source": "https://hololive-grandreception.hololivepro.com/ticket/",
+        "quote": "［取り扱い］チケットぴあ・QUICKぴあ（海外販売） ※1回のお申込みで4枚までお申込みいただけます。 ※QUICKぴあは、海外在住者向けのチケット販売サービスです。会員登録なしでチケットをお申し込みいただけます。"
+      },
       "lead_source": "캘린더 대조(collabo-cafe.com) 후 공식 확인",
       "title_ko": "홀로라이브 9주년 전시회 hololive Grand Reception (오사카 난바 파크스)",
       "title_ja": "hololive Grand Reception ～感謝を込めた招待状～ 大阪会場",

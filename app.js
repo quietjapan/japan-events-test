@@ -5,6 +5,13 @@ const CATCLS={"팝업스토어":"c-pop","콜라보카페":"c-cafe","전시·행�
 const GEN={"콜라보카페":"cafe","팝업스토어":"pop","전시·행사":"expo","쿠지":"kuji","가챠":"kuji","잡지 부록":"mag","축제":"fest","플리마켓":"flea"};const GENL=[["cafe","☕ 콜라보카페"],["pop","🛍️ 팝업"],["expo","🖼️ 원화전·전시"],["fest","🎪 축제"],["flea","🧺 플리마켓"],["kuji","🎟️ 쿠지·가챠"],["mag","📚 잡지 부록"]];window.QJ_GEN=GEN;
 const st={g:new Set(),qd:"all",cat:"",area:"",q:"",s:"all",from:"",to:"",bm:false,region:"tokyo",tg:new Set()};
 const TAGS=e=>{const p=String(e.price||"").trim(),r=String(e.reservation||"").trim(),t=[];if(p==="무료"||/입장 무료/.test(p))t.push("free");if(/^필요/.test(r))t.push("resv");if(/^추첨/.test(r))t.push("lot");return t};const TAGL={free:"입장 무료",resv:"예약 필수",lot:"추첨"};window.QJ_TAGS=TAGS;
+/* 해외 신청 배지: overseas.status 가 ok / jp_phone 일 때만. 값 없으면 표시하지 않음(확인 안 됨 남발 안 함). */
+const OVLAB={ok:"해외 신청 OK",jp_phone:"일본 번호 필요"};
+const ovOf=e=>{const s=(e.overseas&&e.overseas.status)||"";return OVLAB[s]?{k:s,t:OVLAB[s]}:null};
+const ovBadge=e=>{const o=ovOf(e);return o?`<span class="b ov ov-${o.k==="ok"?"ok":"phone"}">${o.t}</span>`:""};
+const canWebShare=()=>typeof navigator.share==="function";
+const shareLabel=()=>canWebShare()?"📤 공유":"🔗 링크 복사";
+
 // 🗾 지역(도쿄/오사카) 토글: events.json의 region(tokyo/osaka/all). all(전국: 가챠·쿠지·잡지 부록)은 두 지역 모두에 보여요.
 const REG={tokyo:"도쿄",osaka:"오사카",fukuoka:"후쿠오카"};const REGK="qj_region";
 const regionOf=e=>e.region||(e.area==="오사카"?"osaka":e.area==="후쿠오카"?"fukuoka":e.area==="전국"?"all":"tokyo");
@@ -144,7 +151,7 @@ function render(keep){if(!keep)PAGE=0;
    pg.innerHTML=pagerHTML(PAGE,NP);pg.hidden=NP<2}
   document.getElementById("list").innerHTML=rows.length?rows.slice(P0,P0+PER).map(({e,x},ci0)=>{const ci=ci0+P0;const u=e._dates?null:urg(e,x);return `${ci===NAT0||(ci0===0&&NAT0>=0&&ci>NAT0)?`<div class="natsec" role="heading" aria-level="2"><b>🗾 전국 공통 · 일본 어디서나</b> <span>쿠지·가챠·잡지 부록 ${NATN}건</span><p>지역과 상관없이 전국 편의점·서점·가챠 코너에서 살 수 있는 상품이에요.</p></div>`:""}
   <article tabindex="0" role="button" aria-label="${esc(e.title_ko)} 자세히 보기" class="card${u?" "+u.c:""}${e._dates?" series":""}" data-i="${ci}" data-eid="${itemId(e)}">${u?`<div class="ub">${u.t}</div>`:""}${(()=>{const on=BM.has(seriesKey(e));return `<button type="button" class="bm${on?" on":""}" aria-pressed="${on}" aria-label="${on?"북마크 해제":"북마크"}" title="${on?"북마크 해제":"북마크"}">${on?"★":"☆"}</button>`})()}
-  <div class="top">${thumb(e)}<div class="tx"><div class="badges"><span class="b cat ${CATCLS[e.category]||""}">${esc(e.category)}</span>${(()=>{const q=qstat(e,x);return q?`<span class="b sb sb-${q.k}">${esc(q.t)}</span>`:`<span class="b ${x.k}">${u&&x.k==="ending"?"곧 종료":x.t}</span>`})()}${isNat(e)?`<span class="b natb">전국 공통</span>`:`<span class="b">${esc(e.area)}</span>`}${TAGS(e).map(t=>`<span class="b tg tg-${t}">${TAGL[t]}</span>`).join("")}</div>
+  <div class="top">${thumb(e)}<div class="tx"><div class="badges"><span class="b cat ${CATCLS[e.category]||""}">${esc(e.category)}</span>${(()=>{const q=qstat(e,x);return q?`<span class="b sb sb-${q.k}">${esc(q.t)}</span>`:`<span class="b ${x.k}">${u&&x.k==="ending"?"곧 종료":x.t}</span>`})()}${isNat(e)?`<span class="b natb">전국 공통</span>`:`<span class="b">${esc(e.area)}</span>`}${TAGS(e).map(t=>`<span class="b tg tg-${t}">${TAGL[t]}</span>`).join("")}${ovBadge(e)}</div>
   <h2 class="dt">${esc(e.title_ko)}</h2>${e.title_ja?`<p class="ja">${esc(e.title_ja)}</p>`:""}${e.start?`<button type="button" class="cadd" data-ci="${ci}" aria-label="내 캘린더에 넣기" title="내 캘린더에 넣기">📅</button>`:""}</div></div>
   <ul class="cmeta"><li><span class="ci">🗓️</span>${e._dates?`다음 ${esc(fmt(e._dates[0].start))} <em>외 ${e._dates.length-1}회</em>`:esc(period(e))}</li>${e.venue?`<li><span class="ci">📍</span>${esc(e.venue)}</li>`:""}${e.price?`<li><span class="ci">🏷️</span>${pricet(e.price)}</li>`:""}</ul>
   <span class="cgo" aria-hidden="true">자세히 ›</span>
@@ -218,7 +225,7 @@ window.qjFb=im=>{const l=(im.dataset.fb||"").split("|").filter(Boolean);if(!l.le
 const fbAttr=a=>{a=a.filter(Boolean);return a.length?`data-fb="${esc(a.join("|"))}" onerror="qjFb(this)"`:""};
 function dmeta(e){const m=mapq(e);const links=[m?`<a class="sec" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m)}" target="_blank" rel="noopener">지도 보기</a>`:"",e.source_url&&e.source_url!==e.official_url?`<a class="sec" href="${esc(e.source_url)}" target="_blank" rel="noopener">출처</a>`:""].join("");
   return `<div class="dmeta">${e.summary_ko?`<p class="dsumsrc"><a href="${esc(e.summary_source||e.official_url)}" target="_blank" rel="noopener">↑ 공식 페이지 요약 원문</a></p>`:""}
-  <dl>${dlDates(e)}<dt>장소</dt><dd>${esc(e.venue)}</dd>${e.reservation?`<dt>예약</dt><dd>${esc(e.reservation)}</dd>`:""}${e.price?`<dt>가격</dt><dd>${pricet(e.price)}</dd>`:""}</dl>
+  <dl>${dlDates(e)}<dt>장소</dt><dd>${esc(e.venue)}</dd>${e.reservation?`<dt>예약</dt><dd>${esc(e.reservation)}</dd>`:""}${ovOf(e)&&e.overseas.source?`<dt>해외 신청</dt><dd>${esc(ovOf(e).t)} · <a href="${esc(e.overseas.source)}" target="_blank" rel="noopener">공식 안내</a></dd>`:""}${e.price?`<dt>가격</dt><dd>${pricet(e.price)}</dd>`:""}</dl>
   ${noteOf(e)?`<p class="note">📝 ${noteOf(e)}</p>`:""}${e.verified_at?`<p class="note">✅ 공식 사이트 원문 대조 ${esc(e.verified_at)}</p>`:""}
   ${picker(e)}${m?`<details class="map" data-q="${esc(m)}"><summary>📍 지도 펼치기</summary><div class="mapbox"></div></details>`:""}${links?`<div class="btns">${links}</div>`:""}</div>`}
 function detail(e){const g=e.gallery||[];const groups=[...new Set(g.map(x=>x.group||""))];
@@ -227,9 +234,9 @@ function detail(e){const g=e.gallery||[];const groups=[...new Set(g.map(x=>x.gro
    <div class="dpill">${esc(e.title_ko)}</div></div>
    <div class="dpanel">${e.title_ja?`<p class="dja">${esc(e.title_ja)}</p>`:""}${e.summary_ko?`<p class="dsum">${esc(e.summary_ko)}</p>`:""}
     <ul><li>📍 ${esc(e.venue)}</li><li>🗓️ ${esc(period(e))}</li>${e.price?`<li>🏷️ ${pricet(e.price)}</li>`:""}</ul>
-    <div class="dtag">#${esc(e.category)} · ${esc(e.area)}</div>
+    <div class="dtag">#${esc(e.category)} · ${esc(e.area)}${ovBadge(e)}</div>
     ${e.thumbnail?`<div class="dsrc">이미지 출처: <a href="${esc(e.thumbnail_source||e.official_url)}" target="_blank" rel="noopener">${esc(host(e.thumbnail_source||e.official_url||e.thumbnail))}</a></div>`:""}</div></div>
-  <div class="dact"><button type="button" class="dshare">🔗 링크 복사</button>${window.QJ_calBtns?QJ_calBtns(e):""}</div>
+  <div class="dact"><button type="button" class="dshare">${shareLabel()}</button>${window.QJ_calBtns?QJ_calBtns(e):""}</div>
   ${dmeta(e)}
   ${(e.info||[]).length?`<div class="dinfo">${e.info.map(b=>`<section><h3 class="dgh">${esc(b.h)}</h3><ul>${(b.items||[]).map(t=>`<li>${pricet(t)}</li>`).join("")}</ul></section>`).join("")}${e.info_source?`<p class="dnote">출처: <a href="${esc(e.info_source)}" target="_blank" rel="noopener">${esc(host(e.info_source))}</a></p>`:""}</div>`:""}
   ${g.length?groups.map(gr=>`<h3 class="dgh">${esc(gr||"갤러리")}</h3><div class="dgrid">${g.filter(x=>(x.group||"")===gr).map(x=>`<figure><a class="zoom" href="${esc(x.img_local||x.full||x.img)}" target="_blank" rel="noopener" data-cap="${esc(x.caption_ko)}" data-orig="${esc(x.full||x.img)}"${(x.img_local||x.img_fb)?` data-fb="${esc(x.img_local?(x.full||x.img):x.img_fb)}"`:""}><img src="${esc(x.img_local||x.img)}" alt="${esc(x.caption_ko)}" loading="lazy" referrerpolicy="no-referrer" ${fbAttr([x.img_local?x.img:"",x.img_fb])||`onerror="qjFb(this)"`}></a><figcaption><b>${esc(x.caption_ko)}</b>${x.caption_ja?`<span>${esc(x.caption_ja)}</span>`:""}${x.kinds||x.size?`<i>${esc([x.kinds,x.size].filter(Boolean).join(" · "))}</i>`:""}${x.price?`<em>${pricet(x.price)}</em>`:""}</figcaption></figure>`).join("")}</div>`).join("")
@@ -251,7 +258,20 @@ const baseURL=()=>location.pathname;
 const itemURL=e=>location.origin+location.pathname.replace(/[^/]*$/,"")+"i/"+encodeURIComponent(itemId(e))+"/";
 function toast(t){let el=document.querySelector(".qtoast");if(!el){el=document.createElement("div");el.className="qtoast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=t;el.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("on"),1600)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(x){const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(y){}a.remove();return ok}}
-document.addEventListener("click",async ev=>{const b=ev.target.closest(".dshare");if(!b||!DETAIL_E)return;ev.stopPropagation();const u=itemURL(DETAIL_E);const ok=await copyText(u);toast(ok?"복사됐어요 ✨":"복사 실패 · 주소창 링크를 길게 눌러 복사해 주세요");window.gtag&&gtag("event","share_link",{item:DETAIL_E.title_ko,category:DETAIL_E.category})});
+async function shareEvent(e){
+  const u=itemURL(e),title=e.title_ko||"오시카츠 재팬";
+  const text=[e.title_ko,e.venue,"오시카츠 재팬"].filter(Boolean).join(" · ");
+  const item=itemId(e);
+  const track=method=>{window.gtag&&gtag("event","share",{method,item})};
+  if(canWebShare()){
+    try{await navigator.share({title,text,url:u});track("web_share");return}
+    catch(err){if(err&&err.name==="AbortError")return}
+  }
+  const ok=await copyText(u);
+  toast(ok?"복사됐어요 ✨":"복사 실패 · 주소창 링크를 길게 눌러 복사해 주세요");
+  if(ok)track("copy");
+}
+document.addEventListener("click",async ev=>{const b=ev.target.closest(".dshare");if(!b||!DETAIL_E)return;ev.stopPropagation();await shareEvent(DETAIL_E)});
 /* 갤러리 지연 로딩: 목록엔 gk만, 자세히 열 때 gal/<gk>.json을 받아 붙임. 실패하면 원본 events.json에서 찾아 붙임 */
 function loadGal(e){if(!e.gk||e.gallery)return Promise.resolve();if(e._gp)return e._gp;
   const put=g=>{if(g&&g.gallery)Object.assign(e,g)};
